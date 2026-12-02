@@ -1,0 +1,33 @@
+{
+  "name": "tea-agent-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "差旅审批 + 报销 + 企业比价 Agent 平台 - PC 管理端（Vue3 + Arco Design Vue + Pinia + Vite）",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev:real": "vite --host 127.0.0.1 --port 5173 --mode real",
+    "build": "vite build",
+    "build:real": "vite build --mode real",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "node scripts/e2e-check.mjs"
+  },
+  "dependencies": {
+    "@arco-design/web-vue": "^2.59.0",
+    "axios": "^1.21.1",
+    "dayjs": "^1.11.23",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.46",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "less": "^4.9.1",
+    "vite": "^7.0.0",
+    "vitest": "^5.1.1"
+  }
+}

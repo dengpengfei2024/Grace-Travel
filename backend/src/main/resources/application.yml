@@ -1,0 +1,179 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    context-path: /
+
+spring:
+  application:
+    name: tea-agent
+  main:
+    allow-circular-references: true
+  datasource:
+    url: jdbc:mysql://${TEA_DB_HOST:127.0.0.1}:${TEA_DB_PORT:3306}/${TEA_DB_NAME:tea_agent}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&rewriteBatchedStatements=true
+    username: ${TEA_DB_USER:root}
+    password: ${TEA_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+  data:
+    redis:
+      enabled: ${TEA_REDIS_ENABLED:true}
+      host: ${TEA_REDIS_HOST:127.0.0.1}
+      port: ${TEA_REDIS_PORT:6379}
+      password: ${TEA_REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+    mongodb:
+      enabled: false
+      uri: ${TEA_MONGO_URI:mongodb://127.0.0.1:27017/tea_agent}
+      database: tea_agent
+  rabbitmq:
+    host: ${TEA_MQ_HOST:127.0.0.1}
+    port: ${TEA_MQ_PORT:5672}
+    username: ${TEA_MQ_USER:guest}
+    password: ${TEA_MQ_PASSWORD:guest}
+    virtual-host: ${TEA_MQ_VHOST:/tea}
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 40MB
+  jackson:
+    default-property-inclusion: non_null
+  ai:
+    model:
+      chat: openai
+      embedding: none
+    openai:
+      api-key: ${AI_DASHSCOPE_API_KEY:sk-placeholder}
+      base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com}
+      chat:
+        completions-path: ${AI_CHAT_PATH:/compatible-mode/v1/chat/completions}
+        options:
+          model: ${AI_CHAT_MODEL:qwen-plus}
+          temperature: 0.2
+      embedding:
+        enabled: false
+    mcp:
+      server:
+        enabled: ${TEA_MCP_SERVER_ENABLED:true}
+        name: tea-agent-mcp
+        version: 1.1.0
+        # protocol: STREAMABLE   # 需要新协议时放开（默认 SSE，兼容性最好）
+        # type: SYNC
+      client:
+        enabled: ${TEA_MCP_CLIENT_ENABLED:false}
+        name: tea-agent-client
+        version: 1.1.0
+        # type: SYNC
+        toolcallback:
+          enabled: true
+        stdio:
+          servers-configuration: classpath:mcp-servers.json
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  health:
+    redis:
+      enabled: false
+    mongo:
+      enabled: false
+    rabbit:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+tea:
+  jwt:
+    secret: ${TEA_JWT_SECRET:change-me-to-a-random-secret-at-least-32-chars}
+    access-ttl-minutes: 120
+    refresh-ttl-minutes: 10080
+  storage:
+    root: ${TEA_STORAGE_ROOT:./data}
+    upload-dir: ${TEA_STORAGE_ROOT:./data}/uploads
+  sms:
+    mock: ${TEA_SMS_MOCK:true}
+    fixed-code: "123456"
+  pay:
+    mock: ${TEA_PAY_MOCK:true}
+    secret: ${TEA_PAY_SECRET:change-me-to-a-random-pay-secret}
+    timeout-minutes: 30
+  ai:
+    enabled: ${TEA_AI_ENABLED:true}
+    default-model: ${AI_CHAT_MODEL:qwen-plus}
+    extraction-model: ${AI_EXTRACT_MODEL:qwen-plus}
+    vision-model: ${AI_VISION_MODEL:qwen-vl-ocr}
+    vision-endpoint: ${AI_VISION_ENDPOINT:https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions}
+    timeout-seconds: 30
+  redis:
+    enabled: ${TEA_REDIS_ENABLED:true}
+    key-prefix: "tea:"
+  mq:
+    enabled: ${TEA_MQ_ENABLED:false}
+  mongo:
+    enabled: ${TEA_MONGO_ENABLED:false}
+  limits:
+    agent-per-minute: 6
+    search-per-minute: 60
+    policy-check-per-minute: 30
+    extract-per-minute: 10
+  suppliers:
+    # 演示用 3 家 mock 供应商；real 模式在此配置真实 MCP/HTTP 适配器
+    mode: ${TEA_SUPPLIER_MODE:mock}
+    timeout-ms: ${TEA_SUPPLIER_TIMEOUT_MS:12000}
+  fx:
+    enabled: ${TEA_FX_ENABLED:true}
+    endpoint: ${TEA_FX_ENDPOINT:https://open.er-api.com/v6/latest/CNY}
+  # 真实数据三态：live 真实调用 / record 录制到 fixtures / replay 回放（断网演示）
+  data:
+    mode: ${TEA_DATA_MODE:live}
+    fixture-dir: ${TEA_FIXTURE_DIR:./data/fixtures}
+  providers:
+    amadeus:
+      enabled: ${TEA_AMADEUS_ENABLED:false}
+      api-key: ${AMADEUS_API_KEY:}
+      api-secret: ${AMADEUS_API_SECRET:}
+      base-url: ${AMADEUS_BASE_URL:https://test.api.amadeus.com}
+      max-results: 10
+    duffel:
+      # 沙盒 token：环境变量 Duffel_Test_Key（duffel_test_ 开头）；也兼容 DUFFEL_API_TOKEN
+      enabled: ${TEA_DUFFEL_ENABLED:true}
+      token: ${Duffel_Test_Key:${DUFFEL_API_TOKEN:}}
+      base-url: ${DUFFEL_BASE_URL:https://api.duffel.com}
+      version: v2
+
+logging:
+  level:
+    root: INFO
+    com.tea.agent: DEBUG
+    org.springframework.ai: INFO

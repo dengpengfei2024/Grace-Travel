@@ -1,0 +1,318 @@
+{
+  "data": {
+    "id": "orq_0000BCdQanpbaAeeZgWXDM",
+    "live_mode": false,
+    "offers": [
+      {
+        "id": "off_0350mbeTlM1twf92SbDmr2",
+        "total_amount": "99.66",
+        "total_currency": "GBP",
+        "owner": {
+          "iata_code": "HX",
+          "name": "Hong Kong Airlines"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCdQanpbaAeeZgWXDO"
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "74",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": true,
+            "penalty_amount": "127",
+            "penalty_currency": "USD"
+          }
+        },
+        "slices": [
+          {
+            "segments": [
+              {
+                "marketing_carrier": {
+                  "iata_code": "HX",
+                  "name": "Hong Kong Airlines"
+                },
+                "marketing_flight_number": null,
+                "departing_at": "2026-12-01T09:15:00",
+                "arriving_at": "2026-12-01T13:10:00",
+                "origin": {
+                  "iata_code": "PEK"
+                },
+                "destination": {
+                  "iata_code": "HKG"
+                },
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_0350mbeTlM1twf92SbDmr3",
+        "total_amount": "99.66",
+        "total_currency": "GBP",
+        "owner": {
+          "iata_code": "HX",
+          "name": "Hong Kong Airlines"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCdQanpbaAeeZgWXDO"
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "74",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": true,
+            "penalty_amount": "127",
+            "penalty_currency": "USD"
+          }
+        },
+        "slices": [
+          {
+            "segments": [
+              {
+                "marketing_carrier": {
+                  "iata_code": "HX",
+                  "name": "Hong Kong Airlines"
+                },
+                "marketing_flight_number": null,
+                "departing_at": "2026-12-01T20:30:00",
+                "arriving_at": "2026-12-02T00:10:00",
+                "origin": {
+                  "iata_code": "PEK"
+                },
+                "destination": {
+                  "iata_code": "HKG"
+                },
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_0350mbeTlM1twf92SbDmr4",
+        "total_amount": "140.79",
+        "total_currency": "GBP",
+        "owner": {
+          "iata_code": "CA",
+          "name": "Air China"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCdQanpbaAeeZgWXDO"
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "44",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": false,
+            "penalty_amount": null,
+            "penalty_currency": null
+          }
+        },
+        "slices": [
+          {
+            "segments": [
+              {
+                "marketing_carrier": {
+                  "iata_code": "CA",
+                  "name": "Air China"
+                },
+                "marketing_flight_number": null,
+                "departing_at": "2026-12-01T08:05:00",
+                "arriving_at": "2026-12-01T12:00:00",
+                "origin": {
+                  "iata_code": "PEK"
+                },
+                "destination": {
+                  "iata_code": "HKG"
+                },
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_0350mbeTlM1twf92SbDmr5",
+        "total_amount": "140.79",
+        "total_currency": "GBP",
+        "owner": {
+          "iata_code": "CA",
+          "name": "Air China"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCdQanpbaAeeZgWXDO"
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "44",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": false,
+            "penalty_amount": null,
+            "penalty_currency": null
+          }
+        },
+        "slices": [
+          {
+            "segments": [
+              {
+                "marketing_carrier": {
+                  "iata_code": "CA",
+                  "name": "Air China"
+                },
+                "marketing_flight_number": null,
+                "departing_at": "2026-12-01T15:10:00",
+                "arriving_at": "2026-12-01T19:00:00",
+                "origin": {
+                  "iata_code": "PEK"
+                },
+                "destination": {
+                  "iata_code": "HKG"
+                },
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_0350mbeTlM1twf92SbDmr6",
+        "total_amount": "140.79",
+        "total_currency": "GBP",
+        "owner": {
+          "iata_code": "CA",
+          "name": "Air China"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCdQanpbaAeeZgWXDO"
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "44",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": false,
+            "penalty_amount": null,
+            "penalty_currency": null
+          }
+        },
+        "slices": [
+          {
+            "segments": [
+              {
+                "marketing_carrier": {
+                  "iata_code": "CA",
+                  "name": "Air China"
+                },
+                "marketing_flight_number": null,
+                "departing_at": "2026-12-01T09:15:00",
+                "arriving_at": "2026-12-01T13:05:00",
+                "origin": {
+                  "iata_code": "PEK"
+                },
+                "destination": {
+                  "iata_code": "HKG"
+                },
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

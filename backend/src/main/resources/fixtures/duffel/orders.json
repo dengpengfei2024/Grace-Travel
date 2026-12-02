@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": "ord_0001",
+    "booking_reference": "TEA123",
+    "live_mode": false,
+    "total_amount": "1150.00",
+    "total_currency": "CNY",
+    "status": "confirmed",
+    "created_at": "2026-11-20T10:00:00Z"
+  }
+}

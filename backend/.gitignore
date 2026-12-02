@@ -1,0 +1,9 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+data/
+*.log
+.idea/
+*.iml
+.DS_Store
+report.xlsx
+report.pdf

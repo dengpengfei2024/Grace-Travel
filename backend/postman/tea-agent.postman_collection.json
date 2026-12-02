@@ -1,0 +1,1580 @@
+{
+  "info": {
+    "name": "tea-agent · 差旅报销 Agent E2E",
+    "description": "按顺序执行：00 连通性 → 01 认证 → 02 供应商 → 03 字典/制度 → 04 差旅/审批 → 05 草稿 → 06 搜索/下单 → 07 报销 → 08 Agent。token 与 id 自动写入环境变量。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 连通性",
+      "item": [
+        {
+          "name": "健康检查",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"health UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OpenAPI 文档",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"swagger 可用\", () => pm.expect(pm.response.json().openapi).to.be.a(\"string\"));",
+                  "pm.test(\"有接口\", () => pm.expect(Object.keys(pm.response.json().paths).length).to.be.above(50));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 认证（4 角色）",
+      "item": [
+        {
+          "name": "发送验证码",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/sms-code",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{empPhone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=\" + '0', () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-员工",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{empPhone}}\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"empToken\", j.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-审批人",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{apprPhone}}\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); pm.environment.set(\"apprToken\", j.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-财务",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{finPhone}}\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); pm.environment.set(\"finToken\", j.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-管理员",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{adminPhone}}\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); pm.environment.set(\"adminToken\", j.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "当前用户",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"role=EMPLOYEE\", () => pm.expect(j.data.role).to.eql(\"EMPLOYEE\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 供应商连通性",
+      "item": [
+        {
+          "name": "供应商配置总览",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ops/providers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"duffel configured\", () => pm.expect(j.data.duffel.configured).to.eql(true));",
+                  "pm.test(\"dataMode\", () => pm.expect(j.data.dataMode).to.be.oneOf([\"live\",\"record\",\"replay\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duffel 探活（真实请求）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ops/providers/duffel/probe?from=PEK&to=HKG"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"duffel ok\", () => pm.expect(j.data.ok).to.eql(true));",
+                  "pm.test(\"有报价\", () => pm.expect(j.data.offers).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 字典与制度",
+      "item": [
+        {
+          "name": "机场检索",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/common/airports?keyword=上海"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); pm.test(\"有结果\", () => pm.expect(j.data.total).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "城市等级",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/common/city-level?city=上海"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"TIER_1\", () => pm.expect(j.data.cityLevel).to.eql(\"TIER_1\"));",
+                  "pm.test(\"SHA\", () => pm.expect(j.data.iata).to.eql(\"SHA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "合规预检-超标",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/policies/check",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 1004,\n  \"tripType\": \"DOMESTIC\",\n  \"cityLevel\": \"TIER_1\",\n  \"items\": [\n    {\n      \"category\": \"HOTEL\",\n      \"amount\": \"800.00\",\n      \"currency\": \"CNY\",\n      \"date\": \"2026-11-24\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"OVER_LIMIT\", () => pm.expect(j.data.result).to.eql(\"OVER_LIMIT\"));",
+                  "pm.test(\"excess=200\", () => pm.expect(j.data.violations[0].excess).to.eql(\"200.00\"));",
+                  "pm.test(\"有引用\", () => pm.expect(j.data.citations.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "合规预检-通过",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/policies/check",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 1004,\n  \"tripType\": \"DOMESTIC\",\n  \"cityLevel\": \"TIER_1\",\n  \"items\": [\n    {\n      \"category\": \"HOTEL\",\n      \"amount\": \"580.00\",\n      \"currency\": \"CNY\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PASS\", () => pm.expect(pm.response.json().data.result).to.eql(\"PASS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "制度解释（RAG）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/policies/explain",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"上海住宿标准是多少\",\n  \"context\": {\n    \"cityLevel\": \"TIER_1\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"有答案\", () => pm.expect(j.data.answer).to.be.a(\"string\"));",
+                  "pm.test(\"有引用\", () => pm.expect(j.data.citations.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 差旅 / 审批 / 意见",
+      "item": [
+        {
+          "name": "行程卡片",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/trips/5001/plan-card"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"planCardVersion\", j.data.planCardVersion);",
+                  "pm.test(\"含合规结论\", () => pm.expect(j.data.compliance.result).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "确认行程卡片",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/trips/5001/plan-card/confirm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planCardVersion\": \"{{planCardVersion}}\",\n  \"accepted\": true,\n  \"acceptedOverLimit\": true,\n  \"overLimitReason\": \"客户指定酒店，超出部分个人承担\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=\" + '0', () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "提交审批",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/trips/5001/submit",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"approvalId\", j.data.approvalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "待办审批",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{apprToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/approvals"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.test(\"有待办\", () => pm.expect(j.data.total).to.be.above(0));",
+                  "if (j.data.list && j.data.list.length) { pm.environment.set(\"approvalId\", j.data.list[0].approvalId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "审批摘要",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{apprToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/approvals/{{approvalId}}/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"有金额\", () => pm.expect(j.data.amount.total).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "意见模板推荐",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{apprToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/approvals/{{approvalId}}/opinion-suggestions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=0\", () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "财务内部意见（FINANCE_ONLY）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{finToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/opinions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bizType\": \"TRIP\",\n  \"bizId\": 5001,\n  \"content\": \"财务内部：协议价可再谈 5%\",\n  \"visibility\": \"FINANCE_ONLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"finOpinionId\", j.data.opinionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "员工看意见（不应看到 FINANCE_ONLY）",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/opinions?bizType=TRIP&bizId=5001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const arr = pm.response.json().data || [];",
+                  "pm.test(\"无财务内部意见\", () => pm.expect(arr.filter(x => x.visibility === \"FINANCE_ONLY\").length).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "统一动作-通过",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{apprToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pm-act-{{$timestamp}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/actions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"opinion\": {\n    \"content\": \"同意，注意控制酒店成本\",\n    \"visibility\": \"PUBLIC\"\n  },\n  \"expectedVersion\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.test(\"带意见列表\", () => pm.expect(j.data.opinions.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 双模草稿",
+      "item": [
+        {
+          "name": "创建草稿",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/drafts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scene\": \"TRIP_APPLY\",\n  \"mode\": \"CHAT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"draftId\", j.data.draftId);",
+                  "pm.environment.set(\"draftVersion\", j.data.version);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "自然语言抽取",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/drafts/{{draftId}}/extract",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"下周去上海出差三天，预算 3000\",\n  \"mergeStrategy\": \"FILL_ONLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.test(\"抽到上海\", () => pm.expect(j.data.slots[\"trip.destination\"].value).to.eql(\"上海\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "查看草稿",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/drafts/{{draftId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=0\", () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 搜索 / 比价 / 下单",
+      "item": [
+        {
+          "name": "搜索航班",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/search/flights",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"PEK\",\n  \"to\": \"HKG\",\n  \"date\": \"2026-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"searchId\", j.data.searchId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "取搜索结果（等待 4s）",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/search/{{searchId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const until = Date.now() + 4000; while (Date.now() < until) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"DONE\", () => pm.expect(j.data.status).to.eql(\"DONE\"));",
+                  "const opts = j.data.options || [];",
+                  "const d = opts.find(o => o.source === \"DUFFEL\") || opts[0];",
+                  "pm.environment.set(\"quoteId\", d.quoteId);",
+                  "pm.test(\"有报价\", () => pm.expect(opts.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "多供应商比价",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/search/{{searchId}}/compare",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limitAmount\": \"2000.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "二次校验",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pm-verify-{{$timestamp}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/quotes/{{quoteId}}/verify"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"valid\", () => pm.expect(pm.response.json().data.valid).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "创建预订（幂等）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pm-bk-001"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quoteId\": \"{{quoteId}}\",\n  \"tripId\": 5002,\n  \"passengers\": [\n    {\n      \"name\": \"张三\",\n      \"idNo\": \"E12345678\"\n    }\n  ],\n  \"contact\": {\n    \"name\": \"张三\",\n    \"phone\": \"13800000004\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"bookingId\", j.data.bookingId);",
+                  "pm.environment.set(\"orderNo\", j.data.orderNo);",
+                  "pm.environment.set(\"amount\", j.data.amount);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "发起支付",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/pay",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"ALIPAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"tradeNo\", j.data.tradeNo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成回调签名",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/open/pay/mock-sign?orderNo={{orderNo}}&tradeNo={{tradeNo}}&amount={{amount}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"sign\", j.data.sign);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "支付回调",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/open/pay/callback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderNo\": \"{{orderNo}}\",\n  \"tradeNo\": \"{{tradeNo}}\",\n  \"amount\": \"{{amount}}\",\n  \"sign\": \"{{sign}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.test(\"CONFIRMED\", () => pm.expect(j.data.status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "订单时间线（应含 TICKETED）",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/timeline"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ev = pm.response.json().data.events || [];",
+                  "pm.test(\"TICKETED\", () => pm.expect(ev.some(e => e.type === \"TICKETED\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 报销 / 发票 / 对账",
+      "item": [
+        {
+          "name": "一键报销预检",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/trips/5001/quick-reimburse",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dryRun\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=0\", () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成报销单",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/expenses/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": 5001,\n  \"autoCollect\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"reportId\", j.data.reportId);",
+                  "pm.environment.set(\"reportNo\", j.data.reportNo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "新增费用项",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/expenses/reports/{{reportId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MEAL\",\n  \"amount\": \"380.00\",\n  \"date\": \"2026-11-25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=\" + '0', () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "填写超标说明",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/expenses/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"overLimitReason\": \"餐补超标因客户临时会议，已获部门口头同意\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=\" + '0', () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "提交报销",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/expenses/reports/{{reportId}}/submit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"expApprovalId\", j.data.approvalId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "经理审批",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{apprToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/approvals/{{expApprovalId}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remark\": \"同意\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "财务复核",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{finToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/approvals/{{expApprovalId}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remark\": \"财务复核通过\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "对账",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ops/reconciliation?reportNo={{reportNo}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=0\", () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Agent 会话",
+      "item": [
+        {
+          "name": "创建会话",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/agent/sessions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scene\": \"POLICY_QA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.environment.set(\"sessionId\", j.data.sessionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "发送消息",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/agent/sessions/{{sessionId}}/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"上海住宿标准是多少\",\n  \"clientMsgId\": \"pm-m-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"code=0\", () => pm.expect(j.code).to.eql(0));",
+                  "pm.environment.set(\"runId\", j.data.runId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "消息列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/agent/sessions/{{sessionId}}/messages"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"至少2条\", () => pm.expect(pm.response.json().data.total).to.be.above(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "断点恢复",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/agent/sessions/{{sessionId}}/resume"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"code=0\", () => pm.expect(pm.response.json().code).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ]
+}

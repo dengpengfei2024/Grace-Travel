@@ -1,0 +1,223 @@
+/* =============================================================
+ * 全局样式（简约专业办公风）
+ * 主色：静谧蓝 #165DFF（与 Arco 默认 arcoblue-6 一致，无需覆盖组件色板）
+ * 约束：不使用 C 端渐变 / 华丽动画 / 高饱和色
+ * ============================================================= */
+
+:root {
+  --tea-primary: #165dff;
+  --tea-primary-light: #e8f3ff;
+  --tea-success: #00b42a;
+  --tea-warning: #ff7d00;
+  --tea-danger: #f53f3f;
+  --tea-text-1: #1d2129;
+  --tea-text-2: #4e5969;
+  --tea-text-3: #86909c;
+  --tea-border: #e5e6eb;
+  --tea-split: #f2f3f5;
+  --tea-bg: #f5f6f8;
+  --tea-radius: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: var(--tea-text-1);
+  background: var(--tea-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 滚动条：细、灰，弱化视觉 ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c9cdd4;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a9aeb8;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 通用排版 ---------- */
+.tea-page {
+  padding: 16px 20px 24px;
+}
+
+.tea-page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tea-page-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.tea-page-title .sub {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tea-text-3);
+}
+
+.tea-block {
+  background: #fff;
+  border: 1px solid var(--tea-border);
+  border-radius: var(--tea-radius);
+  padding: 16px;
+}
+
+.tea-block + .tea-block {
+  margin-top: 12px;
+}
+
+.tea-block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tea-text-1);
+}
+
+.tea-block-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--tea-primary);
+  border-radius: 2px;
+}
+
+.tea-muted {
+  color: var(--tea-text-3);
+  font-size: 13px;
+}
+
+.tea-mono {
+  font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+  font-size: 12px;
+}
+
+.tea-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tea-gap-8 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 风险 / 超标提示色块（弱化但醒目） ---------- */
+.tea-risk {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--tea-radius);
+  border-left: 3px solid var(--tea-warning);
+  background: #fff7e8;
+  color: #7d4700;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tea-risk.is-danger {
+  border-left-color: var(--tea-danger);
+  background: #ffece8;
+  color: #7d1a0f;
+}
+
+.tea-risk.is-info {
+  border-left-color: var(--tea-primary);
+  background: var(--tea-primary-light);
+  color: #0e3a99;
+}
+
+.tea-risk.is-success {
+  border-left-color: var(--tea-success);
+  background: #e8ffea;
+  color: #0a5c1c;
+}
+
+.tea-risk-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* ---------- 键值对展示（详情页） ---------- */
+.tea-kv {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  row-gap: 10px;
+  column-gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tea-kv dt {
+  color: var(--tea-text-3);
+  margin: 0;
+}
+
+.tea-kv dd {
+  margin: 0;
+  color: var(--tea-text-1);
+  word-break: break-all;
+}
+
+/* ---------- 表格内紧凑排布 ---------- */
+.tea-table-dense :deep(.arco-table-td),
+.tea-table-dense .arco-table-td {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+/* ---------- 顶部工具栏 ---------- */
+.tea-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 空状态占位 ---------- */
+.tea-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--tea-text-3);
+}
+
+/* 去掉页面切换动画，保持办公端“无感”体验 */
+.fade-none-enter-active,
+.fade-none-leave-active {
+  transition: none;
+}

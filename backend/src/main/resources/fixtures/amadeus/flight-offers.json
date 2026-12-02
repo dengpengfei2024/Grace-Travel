@@ -1,0 +1,60 @@
+{
+  "meta": { "count": 2 },
+  "data": [
+    {
+      "type": "flight-offer",
+      "id": "am_offer_001",
+      "source": "GDS",
+      "itineraries": [
+        {
+          "duration": "PT2H15M",
+          "segments": [
+            {
+              "departure": { "iataCode": "PEK", "at": "2026-11-24T08:30:00" },
+              "arrival": { "iataCode": "SHA", "at": "2026-11-24T10:45:00" },
+              "carrierCode": "MU",
+              "number": "5101",
+              "aircraft": { "code": "320" },
+              "duration": "PT2H15M",
+              "numberOfStops": 0
+            }
+          ]
+        }
+      ],
+      "price": { "currency": "CNY", "total": "1280.00", "base": "1100.00", "grandTotal": "1280.00" },
+      "travelerPricings": [
+        {
+          "travelerId": "1",
+          "fareOption": "STANDARD",
+          "travelerType": "ADULT",
+          "fareDetailsBySegment": [
+            { "segmentId": "1", "cabin": "ECONOMY", "class": "Y", "includedCheckedBags": { "weight": 20, "weightUnit": "KG" } }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "flight-offer",
+      "id": "am_offer_002",
+      "itineraries": [
+        {
+          "duration": "PT2H5M",
+          "segments": [
+            {
+              "departure": { "iataCode": "PEK", "at": "2026-11-24T19:10:00" },
+              "arrival": { "iataCode": "SHA", "at": "2026-11-24T21:15:00" },
+              "carrierCode": "CA",
+              "number": "1501",
+              "numberOfStops": 0
+            }
+          ]
+        }
+      ],
+      "price": { "currency": "CNY", "total": "1180.00", "base": "1000.00", "grandTotal": "1180.00" },
+      "travelerPricings": [
+        { "travelerId": "1", "travelerType": "ADULT", "fareDetailsBySegment": [ { "segmentId": "1", "cabin": "ECONOMY" } ] }
+      ]
+    }
+  ],
+  "dictionaries": {}
+}
