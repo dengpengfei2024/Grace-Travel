@@ -39,7 +39,7 @@ jobs:
           retention-days: 7
 
   frontend:
-    name: Frontend build & test (Node 20)
+    name: Frontend build & test (Node 22)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -53,7 +53,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
